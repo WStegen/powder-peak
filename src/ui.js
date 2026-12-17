@@ -51,7 +51,7 @@ export class UI {
       'guest-card', 'gc-icon', 'gc-name', 'gc-sub', 'gc-mood', 'gc-runs', 'gc-lifts', 'gc-activity', 'gc-fun', 'gc-close',
       'ride-hud', 'ride-diff', 'ride-run-name', 'ride-time', 'ride-style',
       'ride-progress', 'ride-speed', 'ride-view', 'ride-discipline', 'ride-flash', 'ride-nets', 'ride-slalom', 'ride-touch', 'modal-backdrop',
-      'modal', 'toasts', 'floaters', 'btn-sound', 'btn-help', 'btn-new', 'btn-fullscreen',
+      'modal', 'toasts', 'floaters', 'btn-sound', 'btn-help', 'btn-new', 'btn-fullscreen', 'btn-install',
       'lift-hud', 'lift-title', 'lift-length', 'lift-rise', 'lift-cost', 'lift-reason',
       'btn-lift-cancel', 'btn-lift-undo',
       'path-hud', 'path-title', 'path-poles', 'path-length', 'path-cost', 'path-reason',
@@ -89,6 +89,7 @@ export class UI {
     this.el['btn-ride'].addEventListener('click', () => this.handlers.onRideClick());
     if (this.el['btn-night']) this.el['btn-night'].addEventListener('click', () => this.handlers.onToggleNight());
     this.el['btn-fullscreen']?.addEventListener('click', () => this.handlers.onToggleFullscreen?.());
+    this.el['btn-install']?.addEventListener('click', () => this.handlers.onInstall?.());
     this.el['btn-sound'].addEventListener('click', () => this.handlers.onToggleSound());
     this.el['btn-help'].addEventListener('click', () => this.handlers.onHelp());
     this.el['btn-new'].addEventListener('click', () => this.handlers.onNewResort());
@@ -657,6 +658,11 @@ export class UI {
     b.textContent = on ? '🗗' : '⛶';
     b.title = on ? 'Exit fullscreen' : 'Fullscreen';
     b.classList.toggle('active', !!on);
+  }
+
+  showInstallButton(show) {
+    const b = this.el['btn-install'];
+    if (b) b.classList.toggle('hidden', !show);
   }
 
   showToast(text, kind = 'info') {

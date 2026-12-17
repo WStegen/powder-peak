@@ -265,6 +265,7 @@ const ui = new UI({
   onToggleSound: () => toggleSound(),
   onToggleNight: () => toggleNight(),
   onToggleFullscreen: () => toggleFullscreen(),
+  onInstall: () => promptInstall(),
   onHelp: () => ui.showHelp(),
   onNewResort: () => ui.showNewResortConfirm(() => resetNewResort()),
 });
@@ -278,19 +279,31 @@ if (IS_TOUCH) document.body.classList.add('touch-ui');
 const isSmallScreen = () => window.innerWidth <= 700;
 if (isSmallScreen()) ui.setSidebarCollapsed(true);
 
+const UA = navigator.userAgent || '';
+const IS_IOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+const IS_STANDALONE = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+const IOS_FULLSCREEN_HINT = 'On iPhone: tap Share, then “Add to Home Screen” to play fullscreen.';
+
+let fsAutoActive = IS_TOUCH && !IS_STANDALONE;
+let fsPending = false;
+
 function requestFullscreenSafe() {
-  if (!IS_TOUCH || document.fullscreenElement) return;
+  if (document.fullscreenElement) return Promise.resolve(true);
   const el = document.documentElement;
   const req = el.requestFullscreen || el.webkitRequestFullscreen;
-  if (!req) return;
+  if (!req) return Promise.resolve(false);
   try {
     const res = req.call(el);
-    if (res && res.catch) res.catch(() => {});
-  } catch {}
+    if (res && res.then) return res.then(() => true).catch(() => false);
+    return Promise.resolve(true);
+  } catch {
+    return Promise.resolve(false);
+  }
 }
 
 function toggleFullscreen() {
   if (document.fullscreenElement) {
+    fsAutoActive = false;
     const exit = document.exitFullscreen || document.webkitExitFullscreen;
     if (exit) {
       try {
@@ -303,30 +316,73 @@ function toggleFullscreen() {
   const el = document.documentElement;
   const req = el.requestFullscreen || el.webkitRequestFullscreen;
   if (!req) {
-    ui.showToast('Fullscreen is not available in this browser.', 'info');
+    ui.showToast(IS_IOS ? IOS_FULLSCREEN_HINT : 'Fullscreen is not available in this browser.', 'info');
     return;
   }
   try {
     const res = req.call(el);
-    if (res && res.catch) res.catch(() => ui.showToast('Fullscreen is not available in this browser.', 'info'));
+    if (res && res.catch) {
+      res.catch(() => ui.showToast(IS_IOS ? IOS_FULLSCREEN_HINT : 'Fullscreen was blocked — tap ⛶ again or add the game to your home screen.', 'info'));
+    }
   } catch {
-    ui.showToast('Fullscreen is not available in this browser.', 'info');
+    ui.showToast(IS_IOS ? IOS_FULLSCREEN_HINT : 'Fullscreen is not available in this browser.', 'info');
   }
 }
 
 function updateFullscreenUi() {
-  ui.setFullscreenIcon(!!document.fullscreenElement);
+  const on = !!document.fullscreenElement;
+  ui.setFullscreenIcon(on);
+  // Once we have been fullscreen (or the player left it), stop auto-entering.
+  fsAutoActive = false;
 }
 document.addEventListener('fullscreenchange', updateFullscreenUi);
 document.addEventListener('webkitfullscreenchange', updateFullscreenUi);
 
-// On phones/tablets, hide the browser's address/search bar on the first tap.
-if (IS_TOUCH) {
-  window.addEventListener('pointerup', function onceFullscreen(e) {
-    if (e.pointerType && e.pointerType !== 'touch') return;
-    window.removeEventListener('pointerup', onceFullscreen, true);
-    requestFullscreenSafe();
-  }, true);
+// Phones/tablets: hide the browser address/search bar automatically on the
+// first tap that the browser accepts. If a request is rejected (e.g. the tap
+// was part of a scroll), keep trying on the next tap instead of giving up.
+function tryAutoFullscreen(e) {
+  if (!fsAutoActive || fsPending || document.fullscreenElement) return;
+  if (e && e.type === 'pointerup' && e.pointerType && e.pointerType !== 'touch') return;
+  fsPending = true;
+  requestFullscreenSafe().then((ok) => {
+    fsPending = false;
+    if (ok) fsAutoActive = false;
+  });
+}
+if (fsAutoActive) {
+  window.addEventListener('pointerup', tryAutoFullscreen, true);
+  window.addEventListener('click', tryAutoFullscreen, true);
+}
+
+// Install prompt (Add to Home Screen / Install app) for true standalone fullscreen.
+let deferredInstallPrompt = null;
+function promptInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = deferredInstallPrompt.userChoice;
+    if (choice && choice.finally) choice.finally(() => { deferredInstallPrompt = null; ui.showInstallButton(false); });
+    return;
+  }
+  if (IS_IOS) ui.showToast('Tap Share, then “Add to Home Screen” to play fullscreen.', 'info');
+  else ui.showToast('Open your browser menu and choose “Install app” or “Add to Home Screen”.', 'info');
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (!IS_STANDALONE) ui.showInstallButton(true);
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  ui.showInstallButton(false);
+});
+if (IS_IOS && !IS_STANDALONE) ui.showInstallButton(true);
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    try {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    } catch {}
+  });
 }
 
 const rider = new RiderController({
