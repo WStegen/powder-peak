@@ -272,11 +272,56 @@ ui.populateBuildings(BUILDING_TYPES, BUILDING_ORDER);
 ui.populateLifts(LIFT_TYPES, LIFT_ORDER);
 ui.setSoundIcon(state.sound);
 
+const IS_TOUCH = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+if (IS_TOUCH) document.body.classList.add('touch-ui');
+const isSmallScreen = () => window.innerWidth <= 700;
+if (isSmallScreen()) ui.setSidebarCollapsed(true);
+
 const rider = new RiderController({
   scene,
   camera,
   onEvent: (type, payload) => handleRiderEvent(type, payload),
 });
+
+// On-screen riding controls for phones and tablets.
+const rideTouch = document.getElementById('ride-touch');
+if (rideTouch) {
+  const hold = (btn, prop) => {
+    const press = (e) => {
+      e.preventDefault();
+      btn.classList.add('down');
+      rider.input[prop] = true;
+      try {
+        btn.setPointerCapture(e.pointerId);
+      } catch {}
+    };
+    const release = () => {
+      btn.classList.remove('down');
+      rider.input[prop] = false;
+    };
+    btn.addEventListener('pointerdown', press);
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('lostpointercapture', release);
+  };
+  rideTouch.querySelectorAll('[data-ride]').forEach((btn) => {
+    const act = btn.dataset.ride;
+    if (act === 'left' || act === 'right' || act === 'tuck' || act === 'brake') {
+      hold(btn, act);
+      return;
+    }
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (state.mode !== 'ride') return;
+      if (act === 'jump') rider.jump();
+      else if (act === 'camera') rider.toggleView();
+      else if (act === 'discipline') rider.toggleDiscipline();
+      else if (act === 'nets') toggleRideNets();
+      else if (act === 'exit') exitRide();
+    });
+  });
+  rideTouch.addEventListener('contextmenu', (e) => e.preventDefault());
+}
 
 // ---------- Natural disasters ----------
 const disasters = new DisasterManager({
@@ -702,6 +747,7 @@ function startDraw() {
   runManager.showDrawZones(liftManager.lifts);
   ui.showDrawHud(null, 0, state.money);
   ui.updateBuildingCards(state.money, null, getCompletedSet());
+  if (isSmallScreen()) ui.setSidebarCollapsed(true);
   canvas.style.cursor = 'crosshair';
   updateModeHint();
   audio.click();
@@ -826,6 +872,7 @@ function selectBuilding(type) {
   buildingManager.startGhost(type);
   ui.updateBuildingCards(state.money, type, getCompletedSet());
   ui.showPlaceBanner(`Placing ${def.name} (${formatMoney(def.cost)}) — click in the village to build`);
+  if (isSmallScreen()) ui.setSidebarCollapsed(true);
   canvas.style.cursor = 'crosshair';
   updateModeHint();
   audio.click();
@@ -922,6 +969,7 @@ function selectLiftType(type) {
   liftManager.showPreview(null, null, true);
   ui.updateLiftCards(state.money, type, getCompletedSet());
   ui.showLiftHud({ type, baseSet: false, valid: true, reason: 'Click the mountain to place the base station.' });
+  if (isSmallScreen()) ui.setSidebarCollapsed(true);
   canvas.style.cursor = 'crosshair';
   updateModeHint();
   audio.click();
@@ -1046,6 +1094,7 @@ function selectPathKind(kind) {
   pathManager.hidePreview();
   ui.updatePathCards(kind);
   updatePathPreview(null);
+  if (isSmallScreen()) ui.setSidebarCollapsed(true);
   canvas.style.cursor = 'crosshair';
   updateModeHint();
   audio.click();
@@ -1605,6 +1654,7 @@ function exitRide() {
   controls.update();
   ui.setRideMode(false);
   audio.setWind(0);
+  if (isSmallScreen()) ui.setSidebarCollapsed(true);
   updateModeHint();
   refreshResortUI();
   saveGame();
@@ -1888,12 +1938,13 @@ function pickInspectable(e) {
 canvas.addEventListener('pointerdown', (e) => {
   audio.ensure();
   audio.resume();
-  pointerDown = { x: e.clientX, y: e.clientY, button: e.button };
+  pointerDown = { x: e.clientX, y: e.clientY, button: e.button, type: e.pointerType };
   pointerMoved = false;
 });
 
 canvas.addEventListener('pointermove', (e) => {
-  if (pointerDown && Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) > 6) pointerMoved = true;
+  const moveThreshold = pointerDown?.type === 'touch' ? 12 : 6;
+  if (pointerDown && Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) > moveThreshold) pointerMoved = true;
   if (state.mode === 'ride') return;
   hoverPoint = pickTerrain(e);
   if (state.mode === 'draw') {

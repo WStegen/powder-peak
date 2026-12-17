@@ -50,7 +50,7 @@ export class UI {
       'lc-seats', 'lc-queue', 'lc-wait', 'lc-staff', 'lc-staff-note', 'lc-staff-hire', 'lc-staff-fire',
       'guest-card', 'gc-icon', 'gc-name', 'gc-sub', 'gc-mood', 'gc-runs', 'gc-lifts', 'gc-activity', 'gc-fun', 'gc-close',
       'ride-hud', 'ride-diff', 'ride-run-name', 'ride-time', 'ride-style',
-      'ride-progress', 'ride-speed', 'ride-view', 'ride-discipline', 'ride-flash', 'ride-nets', 'ride-slalom', 'modal-backdrop',
+      'ride-progress', 'ride-speed', 'ride-view', 'ride-discipline', 'ride-flash', 'ride-nets', 'ride-slalom', 'ride-touch', 'modal-backdrop',
       'modal', 'toasts', 'floaters', 'btn-sound', 'btn-help', 'btn-new',
       'lift-hud', 'lift-title', 'lift-length', 'lift-rise', 'lift-cost', 'lift-reason',
       'btn-lift-cancel', 'btn-lift-undo',
@@ -970,6 +970,10 @@ export class UI {
     this.el['ride-diff'].textContent = d.label;
     this.el['ride-view'].textContent = s.view === 'first' ? 'First person' : 'Third person';
     this.el['ride-discipline'].textContent = s.discipline === 'ski' ? 'Skis' : 'Snowboard';
+    const rtCam = this.el['ride-touch']?.querySelector('[data-ride="camera"]');
+    if (rtCam) rtCam.textContent = `Cam: ${s.view === 'first' ? '1st' : '3rd'}`;
+    const rtDisc = this.el['ride-touch']?.querySelector('[data-ride="discipline"]');
+    if (rtDisc) rtDisc.textContent = s.discipline === 'ski' ? '⛷️ Skis' : '🏂 Board';
     const sl = this.el['ride-slalom'];
     if (sl) {
       if (s.gatesTotal > 0) {
