@@ -51,7 +51,7 @@ export class UI {
       'guest-card', 'gc-icon', 'gc-name', 'gc-sub', 'gc-mood', 'gc-runs', 'gc-lifts', 'gc-activity', 'gc-fun', 'gc-close',
       'ride-hud', 'ride-diff', 'ride-run-name', 'ride-time', 'ride-style',
       'ride-progress', 'ride-speed', 'ride-view', 'ride-discipline', 'ride-flash', 'ride-nets', 'ride-slalom', 'ride-touch', 'modal-backdrop',
-      'modal', 'toasts', 'floaters', 'btn-sound', 'btn-help', 'btn-new', 'btn-fullscreen', 'btn-install',
+      'modal', 'toasts', 'floaters', 'btn-sound', 'btn-help', 'btn-new', 'btn-fullscreen', 'btn-install', 'btn-more', 'topbar',
       'lift-hud', 'lift-title', 'lift-length', 'lift-rise', 'lift-cost', 'lift-reason',
       'btn-lift-cancel', 'btn-lift-undo',
       'path-hud', 'path-title', 'path-poles', 'path-length', 'path-cost', 'path-reason',
@@ -90,6 +90,17 @@ export class UI {
     if (this.el['btn-night']) this.el['btn-night'].addEventListener('click', () => this.handlers.onToggleNight());
     this.el['btn-fullscreen']?.addEventListener('click', () => this.handlers.onToggleFullscreen?.());
     this.el['btn-install']?.addEventListener('click', () => this.handlers.onInstall?.());
+    this.el['btn-more']?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.el['topbar']?.classList.toggle('menu-open');
+    });
+    this.el['topbar']?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.top-actions .icon-btn');
+      if (btn && btn.id !== 'btn-more') this.el['topbar'].classList.remove('menu-open');
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!e.target.closest('#topbar')) this.el['topbar']?.classList.remove('menu-open');
+    }, true);
     this.el['btn-sound'].addEventListener('click', () => this.handlers.onToggleSound());
     this.el['btn-help'].addEventListener('click', () => this.handlers.onHelp());
     this.el['btn-new'].addEventListener('click', () => this.handlers.onNewResort());
@@ -702,6 +713,7 @@ export class UI {
       this.el['draw-reason'].textContent = 'Click near a lift top to start, then wind down to a lift base.';
       this.el['draw-reason'].className = 'draw-reason';
       this.el['btn-draw-finish'].disabled = true;
+      this.updateHudActive();
       return;
     }
     const diff = DIFFICULTIES[stats.difficulty];
@@ -726,10 +738,17 @@ export class UI {
       reasonEl.className = 'draw-reason ok';
       this.el['btn-draw-finish'].disabled = false;
     }
+    this.updateHudActive();
   }
 
   hideDrawHud() {
     this.el['draw-hud'].classList.add('hidden');
+    this.updateHudActive();
+  }
+
+  updateHudActive() {
+    const any = ['draw-hud', 'lift-hud', 'path-hud'].some((id) => this.el[id] && !this.el[id].classList.contains('hidden'));
+    document.body.classList.toggle('hud-active', any);
   }
 
   showLiftHud(info) {
@@ -745,10 +764,12 @@ export class UI {
     reason.textContent = info.reason || '';
     reason.className = `draw-reason ${info.valid ? 'ok' : ''}`;
     this.el['btn-lift-undo'].style.visibility = info.baseSet ? 'visible' : 'hidden';
+    this.updateHudActive();
   }
 
   hideLiftHud() {
     if (this.el['lift-hud']) this.el['lift-hud'].classList.add('hidden');
+    this.updateHudActive();
   }
 
   updatePathCards(selectedKind = null) {
@@ -775,10 +796,12 @@ export class UI {
     reason.textContent = info.reason || '';
     reason.className = `draw-reason${info.valid ? ' ok' : ''}`;
     this.el['btn-path-finish'].disabled = !info.canFinish;
+    this.updateHudActive();
   }
 
   hidePathHud() {
     if (this.el['path-hud']) this.el['path-hud'].classList.add('hidden');
+    this.updateHudActive();
   }
 
   updateDisasterBanner(info) {
@@ -986,7 +1009,10 @@ export class UI {
     this.el['ride-view'].textContent = s.view === 'first' ? 'First person' : 'Third person';
     this.el['ride-discipline'].textContent = s.discipline === 'ski' ? 'Skis' : 'Snowboard';
     const rtCam = this.el['ride-touch']?.querySelector('[data-ride="camera"]');
-    if (rtCam) rtCam.textContent = `Cam: ${s.view === 'first' ? '1st' : '3rd'}`;
+    if (rtCam) {
+      rtCam.textContent = s.view === 'first' ? '1st' : '3rd';
+      rtCam.title = `Camera: ${s.view === 'first' ? 'first' : 'third'} person`;
+    }
     const rtDisc = this.el['ride-touch']?.querySelector('[data-ride="discipline"]');
     if (rtDisc) rtDisc.textContent = s.discipline === 'ski' ? '⛷️ Skis' : '🏂 Board';
     const sl = this.el['ride-slalom'];

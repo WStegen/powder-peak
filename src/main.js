@@ -127,6 +127,15 @@ controls.rotateSpeed = 0.62;
 controls.zoomSpeed = 0.9;
 controls.panSpeed = 0.85;
 controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+if (window.innerHeight > window.innerWidth * 1.05) {
+  const k = 1.32;
+  const p = CAM_PRESETS.overview;
+  camera.position.set(
+    p.target[0] + (p.pos[0] - p.target[0]) * k,
+    p.target[1] + (p.pos[1] - p.target[1]) * k,
+    p.target[2] + (p.pos[2] - p.target[2]) * k
+  );
+}
 controls.update();
 
 // ---------- State ----------
@@ -276,7 +285,7 @@ ui.setSoundIcon(state.sound);
 
 const IS_TOUCH = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 if (IS_TOUCH) document.body.classList.add('touch-ui');
-const isSmallScreen = () => window.innerWidth <= 700;
+const isSmallScreen = () => window.innerWidth <= 700 || window.innerHeight <= 520;
 if (isSmallScreen()) ui.setSidebarCollapsed(true);
 
 const UA = navigator.userAgent || '';
@@ -1684,11 +1693,27 @@ function deleteLift(id) {
   saveGame();
 }
 
+function presetPosition(name) {
+  const p = CAM_PRESETS[name];
+  if (!p) return null;
+  // Portrait phones have a much narrower horizontal view — pull back so the whole slope fits.
+  if (window.innerHeight > window.innerWidth * 1.05) {
+    const k = name === 'overview' ? 1.32 : 1.2;
+    return [
+      p.target[0] + (p.pos[0] - p.target[0]) * k,
+      p.target[1] + (p.pos[1] - p.target[1]) * k,
+      p.target[2] + (p.pos[2] - p.target[2]) * k,
+    ];
+  }
+  return p.pos;
+}
+
 function setCameraPreset(name) {
   if (state.mode === 'ride') return;
   const p = CAM_PRESETS[name];
   if (!p) return;
-  camera.position.set(...p.pos);
+  const pos = presetPosition(name);
+  camera.position.set(...pos);
   controls.target.set(...p.target);
   controls.update();
 }

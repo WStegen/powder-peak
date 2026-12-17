@@ -43,11 +43,11 @@
               <span class="stat-ico">💰</span>
               <div><span class="stat-label">Funds</span><strong id="money-val">$0</strong></div>
             </div>
-            <div class="stat-chip" title="Guests on the mountain">
+            <div class="stat-chip guests" title="Guests on the mountain">
               <span class="stat-ico">🧣</span>
               <div><span class="stat-label">Guests</span><strong id="guests-val">0</strong></div>
             </div>
-            <div class="stat-chip" title="Resort rating">
+            <div class="stat-chip rating" title="Resort rating">
               <span class="stat-ico">⭐</span>
               <div><span class="stat-label">Rating</span><strong id="rating-val">1.0</strong></div>
             </div>
@@ -55,17 +55,18 @@
               <span class="stat-ico">📈</span>
               <div><span class="stat-label">Income</span><strong id="income-val">+$0/s</strong></div>
             </div>
-            <div class="stat-chip" title="Day">
+            <div class="stat-chip day" title="Day">
               <span class="stat-ico">🌤️</span>
               <div><span class="stat-label">Day</span><strong id="day-val">1</strong></div>
             </div>
           </div>
           <div class="top-actions">
-            <button class="icon-btn hidden" id="btn-install" title="Install app">📲</button>
-            <button class="icon-btn" id="btn-fullscreen" title="Fullscreen">⛶</button>
-            <button class="icon-btn" id="btn-sound" title="Toggle sound">🔊</button>
-            <button class="icon-btn" id="btn-help" title="How to play">❓</button>
-            <button class="icon-btn" id="btn-new" title="Start a new resort">↺</button>
+            <button class="icon-btn hidden" id="btn-install" title="Install app" data-label="Install">📲</button>
+            <button class="icon-btn top-extra" id="btn-fullscreen" title="Fullscreen" data-label="Full">⛶</button>
+            <button class="icon-btn top-extra" id="btn-sound" title="Toggle sound" data-label="Sound">🔊</button>
+            <button class="icon-btn top-extra" id="btn-help" title="How to play" data-label="Help">❓</button>
+            <button class="icon-btn top-extra" id="btn-new" title="Start a new resort" data-label="New">↺</button>
+            <button class="icon-btn" id="btn-more" title="More" aria-label="More options">⋯</button>
           </div>
         </header>
 
@@ -236,9 +237,9 @@
 
         <footer id="bottombar">
           <div class="cam-presets">
-            <button class="pill-btn" data-cam="overview">🏔️ Overview</button>
-            <button class="pill-btn" data-cam="village">🏘️ Village</button>
-            <button class="pill-btn" data-cam="summit">⛷️ Summit</button>
+            <button class="pill-btn" data-cam="overview" title="Overview"><span class="pill-ico">🏔️</span> <span class="pill-label">Overview</span></button>
+            <button class="pill-btn" data-cam="village" title="Village"><span class="pill-ico">🏘️</span> <span class="pill-label">Village</span></button>
+            <button class="pill-btn" data-cam="summit" title="Summit"><span class="pill-ico">⛷️</span> <span class="pill-label">Summit</span></button>
           </div>
           <div class="mode-hint" id="mode-hint">Drag to orbit · Right-drag to pan · Scroll to zoom</div>
           <div class="bottom-actions">
@@ -360,7 +361,7 @@
         <div id="ride-touch" class="ride-touch">
           <div class="rt-cluster rt-top">
             <button type="button" class="rt-btn rt-small" data-ride="jump">Jump</button>
-            <button type="button" class="rt-btn rt-small" data-ride="camera">Cam: 1st</button>
+            <button type="button" class="rt-btn rt-small" data-ride="camera" title="Camera view">1st</button>
             <button type="button" class="rt-btn rt-small" data-ride="discipline">⛷️ Skis</button>
             <button type="button" class="rt-btn rt-small" data-ride="nets">Nets</button>
             <button type="button" class="rt-btn rt-small rt-exit" data-ride="exit">Exit</button>
