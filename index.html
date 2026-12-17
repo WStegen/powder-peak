@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Powder Peak — Cozy Ski Resort Tycoon</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏔️</text></svg>"
+    />
+    <script type="module" crossorigin src="./assets/index-BnB5GcK9.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-z0JYMIcr.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene"></canvas>
+
+      <div id="loading">
+        <div class="loading-card">
+          <div class="loading-mark">🏔️</div>
+          <h1>Powder Peak</h1>
+          <p>Warming up the lodge…</p>
+        </div>
+      </div>
+
+      <div id="tycoon-ui">
+        <header id="topbar">
+          <div class="brand">
+            <div class="brand-mark">⛰️</div>
+            <div class="brand-text">
+              <h1>Powder Peak</h1>
+              <span>cozy ski resort tycoon</span>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat-chip money" id="stat-money" title="Resort funds">
+              <span class="stat-ico">💰</span>
+              <div><span class="stat-label">Funds</span><strong id="money-val">$0</strong></div>
+            </div>
+            <div class="stat-chip" title="Guests on the mountain">
+              <span class="stat-ico">🧣</span>
+              <div><span class="stat-label">Guests</span><strong id="guests-val">0</strong></div>
+            </div>
+            <div class="stat-chip" title="Resort rating">
+              <span class="stat-ico">⭐</span>
+              <div><span class="stat-label">Rating</span><strong id="rating-val">1.0</strong></div>
+            </div>
+            <div class="stat-chip income" title="Income per second">
+              <span class="stat-ico">📈</span>
+              <div><span class="stat-label">Income</span><strong id="income-val">+$0/s</strong></div>
+            </div>
+            <div class="stat-chip" title="Day">
+              <span class="stat-ico">🌤️</span>
+              <div><span class="stat-label">Day</span><strong id="day-val">1</strong></div>
+            </div>
+          </div>
+          <div class="top-actions">
+            <button class="icon-btn" id="btn-sound" title="Toggle sound">🔊</button>
+            <button class="icon-btn" id="btn-help" title="How to play">❓</button>
+            <button class="icon-btn" id="btn-new" title="Start a new resort">↺</button>
+          </div>
+        </header>
+
+        <aside id="sidebar">
+          <div class="sidebar-head">
+            <div class="tabs">
+              <button class="tab active" data-tab="build">Build</button>
+              <button class="tab" data-tab="research">Research</button>
+              <button class="tab" data-tab="resort">Resort</button>
+              <button class="tab" data-tab="goals">Goals</button>
+            </div>
+            <button id="btn-collapse" class="collapse-btn" title="Hide panel">◀</button>
+          </div>
+          <div class="sidebar-body">
+            <section class="tab-panel active" id="panel-build">
+              <div class="panel-intro">
+                <h2>Shape your mountain</h2>
+                <p>Build lifts, draw wide netted runs between them, then grow a cozy village at the base.</p>
+              </div>
+              <div class="section-title"><span>🚡 Ski lifts</span></div>
+              <div class="building-grid" id="lift-grid"></div>
+              <p class="hint">Pick a lift, click its base station, then click higher up the mountain for the top station.</p>
+              <div class="section-title"><span>✏️ Ski runs</span></div>
+              <button class="primary-btn wide" id="btn-draw-run">
+                <span>Draw a new run</span>
+                <small>Start near a lift top · finish at a lift base</small>
+              </button>
+              <p class="hint">
+                Every run is wide with safety nets. Steeper runs get harder grades:
+                <b class="badge green">Green</b> <b class="badge blue">Blue</b>
+                <b class="badge red">Red</b> <b class="badge black">Black</b>.
+                Touch a net while riding and you fall. Open the <b>Resort</b> tab to add a 🚩 slalom course to any run.
+              </p>
+              <div class="section-title"><span>🚶 Paths &amp; lines</span></div>
+              <div class="building-grid" id="path-grid">
+                <button class="bcard path-card" id="btn-path-queue" data-path-kind="queue">
+                  <div class="bcard-top">
+                    <span class="bcard-icon">🎏</span>
+                    <span class="bcard-cost">$40 / pole</span>
+                  </div>
+                  <span class="bcard-name">Queue line</span>
+                  <span class="bcard-meta">poles + rope · guests wait between them</span>
+                </button>
+                <button class="bcard path-card" id="btn-path-foot" data-path-kind="footpath">
+                  <div class="bcard-top">
+                    <span class="bcard-icon">🪵</span>
+                    <span class="bcard-cost">$30 / pole</span>
+                  </div>
+                  <span class="bcard-name">Footpath</span>
+                  <span class="bcard-meta">packed snow walkway · guests follow your poles</span>
+                </button>
+              </div>
+              <p class="hint">
+                Click to plant poles, then press <b>Finish</b> or <b>Enter</b>. A <b>queue line</b> starts within 70 m of a lift base:
+                waiting guests line up along your rope instead of crowding the snow. <b>Footpaths</b> keep guests walking between your poles.
+              </p>
+              <div class="section-title"><span>🏘️ Village buildings</span></div>
+              <div class="building-grid" id="building-grid"></div>
+            </section>
+
+            <section class="tab-panel" id="panel-research">
+              <div class="panel-intro">
+                <h2>Research & expansion</h2>
+                <p>Choose your own route to grow Powder Peak. One project runs at a time — unlocks stay forever.</p>
+              </div>
+              <div class="research-list" id="research-list"></div>
+            </section>
+
+            <section class="tab-panel" id="panel-resort">
+              <div class="panel-intro">
+                <h2>Your resort</h2>
+                <p id="resort-summary">A quiet little mountain, waiting for its first guests.</p>
+              </div>
+              <div class="resort-night">
+                <button class="ghost-btn night-btn" id="btn-night">☀️ Night skiing: Off</button>
+                <span class="night-hint" id="night-hint">Twilight stars, glowing run lanterns and +20% resort income.</span>
+              </div>
+              <div class="section-title"><span>🚡 Ski lifts</span></div>
+              <div class="list" id="lifts-list"></div>
+              <div class="section-title"><span>🎿 Runs</span></div>
+              <div class="list" id="runs-list"></div>
+              <div class="section-title"><span>🏠 Buildings</span></div>
+              <div class="list" id="buildings-list"></div>
+              <div class="section-title"><span>🚶 Paths &amp; lines</span></div>
+              <div class="list" id="paths-list"></div>
+            </section>
+
+            <section class="tab-panel" id="panel-goals">
+              <div class="panel-intro">
+                <h2>Resort goals</h2>
+                <p>Little milestones to earn extra funds and grow Powder Peak.</p>
+              </div>
+              <div class="goals" id="goals-list"></div>
+            </section>
+          </div>
+        </aside>
+        <button id="btn-expand" class="expand-btn hidden" title="Show panel">▶</button>
+
+        <div id="place-banner" class="banner hidden">
+          <span id="place-banner-text"></span>
+          <button id="btn-cancel-place" class="small-btn">Cancel (Esc)</button>
+        </div>
+
+        <div id="disaster-banner" class="disaster-banner hidden">
+          <span class="disaster-ico" id="disaster-ico">🌨️</span>
+          <div class="disaster-text">
+            <strong id="disaster-title">Blizzard</strong>
+            <span id="disaster-sub">Heavy snow and wind</span>
+          </div>
+          <span class="disaster-timer" id="disaster-timer">32s</span>
+        </div>
+
+        <div id="lift-hud" class="draw-hud lift-hud hidden">
+          <div class="draw-head">
+            <strong id="lift-title">Building a ski lift</strong>
+            <span class="draw-tip">Click the mountain to place the station · Esc cancels</span>
+          </div>
+          <div class="draw-stats lift-stats">
+            <div><span>Line length</span><b id="lift-length">—</b></div>
+            <div><span>Vertical rise</span><b id="lift-rise">—</b></div>
+            <div><span>Cost</span><b id="lift-cost">—</b></div>
+          </div>
+          <div class="draw-reason" id="lift-reason"></div>
+          <div class="draw-actions">
+            <button class="ghost-btn" id="btn-lift-undo">↩ Undo base</button>
+            <button class="ghost-btn" id="btn-lift-cancel">Cancel</button>
+          </div>
+        </div>
+
+        <div id="path-hud" class="draw-hud path-hud hidden">
+          <div class="draw-head">
+            <strong id="path-title">Building a queue line</strong>
+            <span class="draw-tip">Click to plant poles · Enter finishes · Backspace undoes · Esc cancels</span>
+          </div>
+          <div class="draw-stats path-stats">
+            <div><span>Poles</span><b id="path-poles">0</b></div>
+            <div><span>Length</span><b id="path-length">0 m</b></div>
+            <div><span>Cost</span><b id="path-cost">$0</b></div>
+          </div>
+          <div class="draw-reason" id="path-reason"></div>
+          <div class="draw-actions">
+            <button class="ghost-btn" id="btn-path-undo">↩ Undo pole</button>
+            <button class="ghost-btn" id="btn-path-cancel">Cancel</button>
+            <button class="primary-btn" id="btn-path-finish">Finish ✓</button>
+          </div>
+        </div>
+
+        <div id="draw-hud" class="draw-hud hidden">
+          <div class="draw-head">
+            <strong id="draw-title">Drawing a new run</strong>
+            <span class="draw-tip">Start near a lift top · finish near a lift base · Enter finishes · Backspace undoes</span>
+          </div>
+          <div class="draw-stats">
+            <div><span>Length</span><b id="draw-length">0 m</b></div>
+            <div><span>Drop</span><b id="draw-drop">0 m</b></div>
+            <div><span>Avg slope</span><b id="draw-avg">0°</b></div>
+            <div><span>Max slope</span><b id="draw-max">0°</b></div>
+            <div><span>Grade</span><b id="draw-diff" class="badge green">Green</b></div>
+            <div><span>Cost</span><b id="draw-cost">$0</b></div>
+          </div>
+          <div class="draw-reason" id="draw-reason"></div>
+          <div class="draw-actions">
+            <button class="ghost-btn" id="btn-draw-undo">↩ Undo</button>
+            <button class="ghost-btn" id="btn-draw-cancel">Cancel</button>
+            <button class="primary-btn" id="btn-draw-finish">Finish run ✓</button>
+          </div>
+        </div>
+
+        <footer id="bottombar">
+          <div class="cam-presets">
+            <button class="pill-btn" data-cam="overview">🏔️ Overview</button>
+            <button class="pill-btn" data-cam="village">🏘️ Village</button>
+            <button class="pill-btn" data-cam="summit">⛷️ Summit</button>
+          </div>
+          <div class="mode-hint" id="mode-hint">Drag to orbit · Right-drag to pan · Scroll to zoom</div>
+          <div class="bottom-actions">
+            <button class="secondary-btn" id="btn-open-build">🏗️ Build</button>
+            <button class="primary-btn" id="btn-ride">🎿 Ride a run</button>
+          </div>
+        </footer>
+
+        <div id="building-card" class="floating-card hidden">
+          <div class="fc-head">
+            <span class="fc-icon" id="fc-icon">🏨</span>
+            <div>
+              <h3 id="fc-name">Alpine Lodge</h3>
+              <small id="fc-type">Village building</small>
+            </div>
+          </div>
+          <div class="fc-stats">
+            <div class="fc-stat"><span>Income</span><b id="fc-income">$0/s</b></div>
+            <div class="fc-stat"><span>Appeal</span><b id="fc-appeal">+0</b></div>
+            <div class="fc-stat"><span>Capacity</span><b id="fc-cap">0</b></div>
+          </div>
+          <div class="fc-stats fc-stats-sub">
+            <div class="fc-stat"><span>Served</span><b id="fc-served">0</b></div>
+            <div class="fc-stat"><span>Earned</span><b id="fc-earned">$0</b></div>
+            <div class="fc-stat"><span>Built</span><b id="fc-day">Day 1</b></div>
+          </div>
+          <p class="fc-desc" id="fc-desc"></p>
+          <p class="fc-fun" id="fc-fun"></p>
+          <p class="fc-upgrade-note" id="fc-upgrade-note"></p>
+          <div class="fc-actions three">
+            <button class="ghost-btn" id="fc-close">Close</button>
+            <button class="ghost-btn" id="fc-upgrade">Upgrade</button>
+            <button class="ghost-btn danger" id="fc-demolish">Demolish</button>
+          </div>
+        </div>
+
+        <div id="lift-card" class="floating-card hidden">
+          <div class="fc-head">
+            <span class="fc-icon" id="lc-icon">🚡</span>
+            <div>
+              <h3 id="lc-name">Pine Lift</h3>
+              <small id="lc-type">Beginner Platter</small>
+            </div>
+          </div>
+          <div class="fc-stats">
+            <div class="fc-stat"><span>Speed</span><b id="lc-speed">0</b></div>
+            <div class="fc-stat"><span>Capacity</span><b id="lc-cap">0</b></div>
+            <div class="fc-stat"><span>Riding</span><b id="lc-riders">0</b></div>
+          </div>
+          <div class="fc-stats fc-stats-sub">
+            <div class="fc-stat"><span>Cabin seats</span><b id="lc-seats">0</b></div>
+            <div class="fc-stat"><span>In line</span><b id="lc-queue">No queue</b></div>
+            <div class="fc-stat"><span>Wait</span><b id="lc-wait">—</b></div>
+          </div>
+          <div class="fc-stats fc-stats-sub">
+            <div class="fc-stat"><span>Length</span><b id="lc-length">0 m</b></div>
+            <div class="fc-stat"><span>Rise</span><b id="lc-rise">0 m</b></div>
+            <div class="fc-stat"><span>Status</span><b id="lc-status">Open</b></div>
+          </div>
+          <p class="fc-desc" id="lc-desc"></p>
+          <p class="fc-fun" id="lc-fun"></p>
+          <div class="lc-upgrade-title">Lift crew <span id="lc-staff">0 / 2</span></div>
+          <div class="lc-upgrades">
+            <div class="lc-upgrade">
+              <div>
+                <b>👷 Lift attendants</b>
+                <span id="lc-staff-note">Hire attendants to load cabins faster and clear the queue.</span>
+              </div>
+              <div class="lc-staff-btns">
+                <button id="lc-staff-fire" title="Let an attendant go">Fire</button>
+                <button id="lc-staff-hire" title="Hire an attendant">Hire</button>
+              </div>
+            </div>
+          </div>
+          <div class="lc-upgrade-title">Upgrade cabin</div>
+          <div class="lc-upgrades" id="lc-upgrades"></div>
+          <div class="fc-actions three">
+            <button class="ghost-btn" id="lc-toggle">Close</button>
+            <button class="ghost-btn" id="lc-close">Close</button>
+            <button class="ghost-btn danger" id="lc-delete">Remove</button>
+          </div>
+        </div>
+
+        <div id="guest-card" class="floating-card hidden">
+          <div class="fc-head">
+            <span class="fc-icon" id="gc-icon">🧣</span>
+            <div>
+              <h3 id="gc-name">Mia</h3>
+              <small id="gc-sub">From Innsbruck · 28</small>
+            </div>
+          </div>
+          <div class="fc-stats">
+            <div class="fc-stat"><span>Mood</span><b id="gc-mood">😊</b></div>
+            <div class="fc-stat"><span>Runs</span><b id="gc-runs">0</b></div>
+            <div class="fc-stat"><span>Lifts</span><b id="gc-lifts">0</b></div>
+          </div>
+          <p class="fc-activity" id="gc-activity">Strolling through the village</p>
+          <p class="fc-desc" id="gc-fun"></p>
+          <div class="fc-actions">
+            <button class="ghost-btn" id="gc-close">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ride-hud" class="hidden">
+        <div class="ride-top">
+          <div class="ride-run">
+            <span id="ride-diff" class="badge green">Green</span>
+            <strong id="ride-run-name">Sunrise Run</strong>
+            <span id="ride-slalom" class="ride-slalom hidden">🚩 0/0</span>
+          </div>
+          <div class="ride-stats">
+            <div class="ride-stat"><span>Time</span><b id="ride-time">0:00</b></div>
+            <div class="ride-stat"><span>Style</span><b id="ride-style">0</b></div>
+            <div class="ride-stat"><span>Progress</span><b id="ride-progress">0%</b></div>
+          </div>
+        </div>
+        <div class="ride-speedo"><b id="ride-speed">0</b><span>km/h</span></div>
+        <div class="ride-controls">
+          <span><kbd>A</kbd><kbd>D</kbd> carve</span>
+          <span><kbd>W</kbd> tuck / push</span>
+          <span><kbd>S</kbd> brake</span>
+          <span><kbd>Space</kbd> jump</span>
+          <span><kbd>C</kbd> camera: <b id="ride-view">First person</b></span>
+          <span><kbd>V</kbd> <b id="ride-discipline">Skis</b></span>
+          <span><kbd>N</kbd> nets: <b id="ride-nets">Raised</b></span>
+          <span><kbd>Esc</kbd> leave run</span>
+          <span>⚠ Stay inside the nets!</span>
+        </div>
+        <div class="ride-flash" id="ride-flash"></div>
+      </div>
+
+      <div id="modal-backdrop" class="modal-backdrop hidden">
+        <div id="modal" class="modal"></div>
+      </div>
+
+      <div id="toasts" class="toasts"></div>
+      <div id="floaters" class="floaters"></div>
+    </div>
+  </body>
+</html>
