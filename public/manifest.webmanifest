@@ -1,0 +1,17 @@
+{
+  "name": "Powder Peak — Cozy Ski Resort Tycoon",
+  "short_name": "Powder Peak",
+  "description": "A cozy ski resort tycoon with buildable lifts, wide netted runs, queues, paths and first-person skiing.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f3dcc8",
+  "theme_color": "#f3dcc8",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

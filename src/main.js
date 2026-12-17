@@ -264,6 +264,7 @@ const ui = new UI({
   onCameraPreset: (name) => setCameraPreset(name),
   onToggleSound: () => toggleSound(),
   onToggleNight: () => toggleNight(),
+  onToggleFullscreen: () => toggleFullscreen(),
   onHelp: () => ui.showHelp(),
   onNewResort: () => ui.showNewResortConfirm(() => resetNewResort()),
 });
@@ -276,6 +277,57 @@ const IS_TOUCH = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window
 if (IS_TOUCH) document.body.classList.add('touch-ui');
 const isSmallScreen = () => window.innerWidth <= 700;
 if (isSmallScreen()) ui.setSidebarCollapsed(true);
+
+function requestFullscreenSafe() {
+  if (!IS_TOUCH || document.fullscreenElement) return;
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return;
+  try {
+    const res = req.call(el);
+    if (res && res.catch) res.catch(() => {});
+  } catch {}
+}
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) {
+      try {
+        const res = exit.call(document);
+        if (res && res.catch) res.catch(() => {});
+      } catch {}
+    }
+    return;
+  }
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) {
+    ui.showToast('Fullscreen is not available in this browser.', 'info');
+    return;
+  }
+  try {
+    const res = req.call(el);
+    if (res && res.catch) res.catch(() => ui.showToast('Fullscreen is not available in this browser.', 'info'));
+  } catch {
+    ui.showToast('Fullscreen is not available in this browser.', 'info');
+  }
+}
+
+function updateFullscreenUi() {
+  ui.setFullscreenIcon(!!document.fullscreenElement);
+}
+document.addEventListener('fullscreenchange', updateFullscreenUi);
+document.addEventListener('webkitfullscreenchange', updateFullscreenUi);
+
+// On phones/tablets, hide the browser's address/search bar on the first tap.
+if (IS_TOUCH) {
+  window.addEventListener('pointerup', function onceFullscreen(e) {
+    if (e.pointerType && e.pointerType !== 'touch') return;
+    window.removeEventListener('pointerup', onceFullscreen, true);
+    requestFullscreenSafe();
+  }, true);
+}
 
 const rider = new RiderController({
   scene,
@@ -2280,6 +2332,7 @@ window.__powderPeak = {
   saveGame,
   resetNewResort,
   toggleNight,
+  toggleFullscreen,
   applyNight,
   toggleRun,
   toggleSlalom,
