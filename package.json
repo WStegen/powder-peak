@@ -1,0 +1,18 @@
+{
+  "name": "powder-peak",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Powder Peak — a cozy ski resort tycoon with buildable runs and first-person skiing/snowboarding.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5190",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5190"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}
